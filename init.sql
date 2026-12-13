@@ -5,3 +5,8 @@ CREATE TABLE failed_tasks (
     error     TEXT,
     failed_at TIMESTAMPTZ DEFAULT now()
 );
+
+CREATE TABLE processed_jobs (
+    job_key TEXT PRIMARY KEY,
+    done_at TIMESTAMPTZ DEFAULT now()
+);

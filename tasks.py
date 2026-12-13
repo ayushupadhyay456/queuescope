@@ -22,9 +22,18 @@ class SaveFailures(Task):
 @app.task(base=SaveFailures, autoretry_for=(ConnectionError,),
           retry_backoff=2, retry_jitter=False, max_retries=3)
 def send_report(report_id):
-    time.sleep(2)
-    if random.random() < 0.5:
-        raise ConnectionError("fake network error")
-    return f"report {report_id} sent"
+    with psycopg.connect(DB_URL) as conn:
+        claimed = conn.execute(
+            "INSERT INTO processed_jobs (job_key) VALUES (%s) "
+            "ON CONFLICT DO NOTHING RETURNING job_key",
+            (f"report:{report_id}",),
+        ).fetchone()
+        if not claimed:
+            return f"report {report_id} already sent"
+
+        time.sleep(2)
+        if random.random() < 0.5:
+            raise ConnectionError("fake network error")   # claim is undone
+        return f"report {report_id} sent"
 
 

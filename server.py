@@ -43,6 +43,14 @@ def logged(func):
         ms = (time.perf_counter() - start) * 1000
         log.info("tool=%s args=%s status=%s ms=%.0f",
                  func.__name__, args, status, ms)
+        ok = status in ("ok", "queued again", "cancelled by user")
+        try:
+            with psycopg.connect(DB_URL, connect_timeout=2) as conn:
+                conn.execute(
+                    "INSERT INTO tool_calls (tool, ok, ms) VALUES (%s, %s, %s)",
+                    (func.__name__, ok, ms))
+        except psycopg.Error:
+            log.warning("could not save metric")
 
     def status_of(result):
         return result.get("error") or result.get("status", "ok")
