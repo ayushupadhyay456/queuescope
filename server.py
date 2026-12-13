@@ -6,7 +6,8 @@ import time
 import uuid
 from pathlib import Path
 from typing import Annotated, Any
-
+from redis.backoff import NoBackoff
+from redis.retry import Retry
 import psycopg
 import redis
 from celery import Celery
@@ -20,7 +21,8 @@ mcp = MCPServer("queuescope")
 DB_URL = "postgresql://postgres:localpass@localhost:5433/postgres"
 
 r = redis.Redis(host="localhost", port=6380, db=0,
-                socket_timeout=2, socket_connect_timeout=2)
+                socket_timeout=2, socket_connect_timeout=2,
+                retry=Retry(NoBackoff(), 0))   # fail fast
 
 celery_app = Celery(broker="redis://localhost:6380/0",
                     backend="redis://localhost:6380/1")

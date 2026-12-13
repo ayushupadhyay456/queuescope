@@ -41,7 +41,8 @@ def test_retry_needs_yes():
 
 
 def test_redis_down(monkeypatch):
-    broken = redis.Redis(port=6399, socket_connect_timeout=1)
+    broken = redis.Redis(port=6399, socket_connect_timeout=1,
+                         retry=Retry(NoBackoff(), 0))
     monkeypatch.setattr(server, "r", broken)
     assert call("queue_depth") == {"error": "Redis is not reachable"}
 
