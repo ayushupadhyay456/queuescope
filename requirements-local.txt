@@ -1,0 +1,6 @@
+mcp>=2,<3
+celery[redis]
+psycopg[binary]
+groq
+python-dotenv
+pytest
